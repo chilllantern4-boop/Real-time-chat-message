@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Chat</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+  .chat-container { width: 100%; max-width: 500px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; height: 80vh; box-shadow: 0 10px 20px rgba(0,0,0,0.1);}
+  .messages { flex: 1; padding: 10px; overflow-y: auto; border-bottom: 1px solid #ccc; }
+  .message { margin: 5px 0; }
+  .message.you { text-align: right; color: blue; }
+  .message.friend { text-align: left; color: green; }
+  .input-container { display: flex; }
+  input { flex: 1; padding: 10px; border: none; border-radius: 0 0 0 12px; outline: none; }
+  button { padding: 10px 20px; border: none; background: #2563eb; color: white; border-radius: 0 0 12px 0; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="messages" id="messages"></div>
+  <div class="input-container">
+    <input type="text" id="chatInput" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script>
+  // 1. Firebase config (replace with your own Firebase project)
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  // 2. Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const messagesDiv = document.getElementById('messages');
+
+  // 3. Listen for new messages
+  db.ref("chat").on("child_added", snapshot => {
+    const data = snapshot.val();
+    addMessage(data.text, data.sender);
+  });
+
+  // 4. Send message
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    db.ref("chat").push({
+      text: text,
+      sender: "you" // your friend can also use "friend" or their name
+    });
+
+    input.value = '';
+  }
+
+  function addMessage(text, sender) {
+    const msg = document.createElement('div');
+    msg.classList.add('message', sender);
+    msg.textContent = text;
+    messagesDiv.appendChild(msg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
